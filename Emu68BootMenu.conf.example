@@ -1,0 +1,6 @@
+# Device name followed by the name shown in the menu
+DH0: AmigaOS 3.2.3
+SD1: AmigaOS 4.1 Final Edition
+
+default DH0:
+timeout 10
