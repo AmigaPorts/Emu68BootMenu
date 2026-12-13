@@ -26,13 +26,19 @@ int main(void)
     assert(!strcmp(config.entries[1].label, "Rescue disk"));
     free(config.entries);
 
+    assert(!parse("DH0: Main\nDH1: Other\nloader dh1: Boot:C/My Loader\n", &config));
+    assert(!config.entries[0].loader[0]);
+    assert(!strcmp(config.entries[1].loader, "Boot:C/My Loader"));
+    free(config.entries);
+
     assert(!parse("Disk-1: Custom OS\n", &config));
     assert(config.count == 1 && config.initial == 0 && config.timeout == 10);
     free(config.entries);
 
     const char* invalid[] = {"", "DH0:   ", "DH0 No colon", "BAD:PATH Test", "BAD/NAME: Test", "DH0: A\ndh0: B",
         "timeout -1\nDH0: A", "timeout 1s\nDH0: A", "timeout 1\ntimeout 2\nDH0: A", "default SD1:\nDH0: A",
-        "default SD1:\ndefault DH0:\nDH0: A", "timeout 99999999999999999\nDH0: A"};
+        "default SD1:\ndefault DH0:\nDH0: A", "timeout 99999999999999999\nDH0: A",
+        "DH0: Main\nloader DH1: C:Run", "DH0: Main\nloader DH0:", "DH0: Main\nloader DH0: a\nloader dh0: b"};
 
     for (size_t i = 0; i < sizeof(invalid) / sizeof(*invalid); ++i) {
         assert(parse(invalid[i], &config));

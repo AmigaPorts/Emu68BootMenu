@@ -18,6 +18,6 @@ struct BootRequest {
     UWORD code[];
 };
 
-LONG bootDevice(const char* disk);
+LONG bootDevice(const struct Entry* entry);
 
 #endif

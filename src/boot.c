@@ -14,8 +14,30 @@ static BOOL diskPresent(const char* device)
     return found;
 }
 
-LONG bootDevice(const char* disk)
+// A loader reads its files relative to the selected volume. Keep SYS: and
+// the boot partition's assigns intact in case it returns to the caller.
+static LONG runLoader(const char* path, BPTR target)
 {
+    BPTR previous = CurrentDir(target);
+    BPTR segment = LoadSeg(path);
+    LONG result = RETURN_FAIL;
+
+    if (segment) {
+        char args[] = "\n";
+
+        result = RunCommand(segment, 32768, args, 1);
+        UnLoadSeg(segment);
+    } else {
+        PrintFault(IoErr(), path);
+    }
+
+    UnLock(CurrentDir(previous));
+    return result;
+}
+
+LONG bootDevice(const struct Entry* entry)
+{
+    const char* disk = entry->device;
     char device[DEVICE_LENGTH + 1];
     size_t length = strlen(disk) - 1;
 
@@ -32,6 +54,10 @@ LONG bootDevice(const char* disk)
     if (!target) {
         PrintFault(IoErr(), disk);
         return RETURN_FAIL;
+    }
+
+    if (entry->loader[0]) {
+        return runLoader(entry->loader, target);
     }
 
     BPTR current = Lock("SYS:", ACCESS_READ);

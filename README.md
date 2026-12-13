@@ -11,7 +11,9 @@ timeout 10
 
 Use Up, Down and Return or click an entry. Escape continues startup. The first entry is the default unless specified. The timeout is in seconds. Zero disables it.
 
-Choosing the current disk continues startup. Choosing another bootable partition immediately restarts and selects it for one boot. Saved partition priorities stay unchanged. Each target needs its own startup files and any required OS loader.
+Choosing the current disk continues startup. Choosing another bootable partition restarts and selects it for one boot. Saved partition priorities stay unchanged.
+
+For a system with a separate loader, add `loader SD1: BootMenu:C/MyLoader` after the disk entry. The menu runs that executable directly with the selected disk as its current directory. `SYS:` still points to the boot partition.
 
 Build with `amigadev/crosstools:m68k-amigaos`.
 

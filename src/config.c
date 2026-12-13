@@ -91,6 +91,27 @@ int readConfig(FILE* file, struct Config* config)
             }
 
             strcpy(preferred, value);
+        } else if (!strcmp(key, "loader")) {
+            char* path = value + strcspn(value, " \t");
+
+            if (!*path) {
+                return number;
+            }
+
+            *path++ = 0;
+            path += strspn(path, " \t");
+
+            if (!deviceName(value) || !*path || strlen(path) > LOADER_LENGTH) {
+                return number;
+            }
+
+            int index = findEntry(config, value);
+
+            if (index < 0 || config->entries[index].loader[0]) {
+                return number;
+            }
+
+            strcpy(config->entries[index].loader, path);
         } else {
             if (!deviceName(key) || findEntry(config, key) >= 0 || strlen(value) > LABEL_LENGTH) {
                 return number;
@@ -105,6 +126,7 @@ int readConfig(FILE* file, struct Config* config)
             config->entries = entries;
             strcpy(entries[config->count].device, key);
             strcpy(entries[config->count].label, value);
+            entries[config->count].loader[0] = 0;
             ++config->count;
         }
     }

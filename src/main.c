@@ -237,7 +237,7 @@ int main(void)
     }
 
     LONG choice = selectDisk(&config);
-    LONG result = choice < 0 ? RETURN_WARN : bootDevice(config.entries[choice].device);
+    LONG result = choice < 0 ? RETURN_WARN : bootDevice(&config.entries[choice]);
 
     free(config.entries);
     return result;
