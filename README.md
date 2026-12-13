@@ -13,7 +13,12 @@ Use Up, Down and Return or click an entry. Escape continues startup. The first e
 
 Choosing the current disk continues startup. Choosing another bootable partition restarts and selects it for one boot. Saved partition priorities stay unchanged.
 
-For a system with a separate loader, add `loader SD1: BootMenu:C/MyLoader` after the disk entry. The menu runs that executable directly with the selected disk as its current directory. `SYS:` still points to the boot partition.
+For a separate loader, add these lines after the disk entry. The optional `args` line passes arguments directly to the program. Its current directory is the selected disk. `SYS:` still points to the boot partition.
+
+```
+loader SD1: BootMenu:C/Emu68BootOS4
+args SD1: --boot BootMenu:KickLayout-PC
+```
 
 Build with `amigadev/crosstools:m68k-amigaos`.
 

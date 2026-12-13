@@ -29,6 +29,12 @@ int main(void)
     assert(!parse("DH0: Main\nDH1: Other\nloader dh1: Boot:C/My Loader\n", &config));
     assert(!config.entries[0].loader[0]);
     assert(!strcmp(config.entries[1].loader, "Boot:C/My Loader"));
+    assert(!config.entries[1].arguments[0]);
+    free(config.entries);
+
+    assert(!parse("DH0: Main\nDH1: Other\nloader DH1: Boot:C/My Loader\nargs dh1: --boot \"My Layout\"\n", &config));
+    assert(!config.entries[0].arguments[0]);
+    assert(!strcmp(config.entries[1].arguments, "--boot \"My Layout\""));
     free(config.entries);
 
     assert(!parse("Disk-1: Custom OS\n", &config));
@@ -38,7 +44,9 @@ int main(void)
     const char* invalid[] = {"", "DH0:   ", "DH0 No colon", "BAD:PATH Test", "BAD/NAME: Test", "DH0: A\ndh0: B",
         "timeout -1\nDH0: A", "timeout 1s\nDH0: A", "timeout 1\ntimeout 2\nDH0: A", "default SD1:\nDH0: A",
         "default SD1:\ndefault DH0:\nDH0: A", "timeout 99999999999999999\nDH0: A",
-        "DH0: Main\nloader DH1: C:Run", "DH0: Main\nloader DH0:", "DH0: Main\nloader DH0: a\nloader dh0: b"};
+        "DH0: Main\nloader DH1: C:Run", "DH0: Main\nloader DH0:", "DH0: Main\nloader DH0: a\nloader dh0: b",
+        "DH0: Main\nargs DH0: arg", "DH0: Main\nloader DH0: a\nargs DH0:",
+        "DH0: Main\nloader DH0: a\nargs DH0: arg\nargs dh0: arg2"};
 
     for (size_t i = 0; i < sizeof(invalid) / sizeof(*invalid); ++i) {
         assert(parse(invalid[i], &config));

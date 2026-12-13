@@ -7,11 +7,13 @@
 #define DEVICE_LENGTH 31
 #define LABEL_LENGTH 127
 #define LOADER_LENGTH 255
+#define ARGUMENT_LENGTH 255
 
 struct Entry {
     char device[DEVICE_LENGTH + 2];
     char label[LABEL_LENGTH + 1];
     char loader[LOADER_LENGTH + 1];
+    char arguments[ARGUMENT_LENGTH + 1];
 };
 
 struct Config {
