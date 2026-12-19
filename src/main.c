@@ -236,6 +236,8 @@ int main(void)
         return RETURN_FAIL;
     }
 
+    discoverDisks(&config);
+
     LONG choice = selectDisk(&config);
     LONG result = choice < 0 ? RETURN_WARN : bootDevice(&config.entries[choice]);
 

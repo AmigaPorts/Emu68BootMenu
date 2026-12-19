@@ -24,5 +24,6 @@ struct Config {
 };
 
 int readConfig(FILE* file, struct Config* config);
+int appendEntry(struct Config* config, char* device, const char* label);
 
 #endif

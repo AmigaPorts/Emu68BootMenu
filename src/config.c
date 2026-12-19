@@ -37,6 +37,28 @@ static int findEntry(const struct Config* config, const char* name)
     return -1;
 }
 
+int appendEntry(struct Config* config, char* device, const char* label)
+{
+    if (!deviceName(device) || findEntry(config, device) >= 0 || !*label || strlen(label) > LABEL_LENGTH) {
+        return 0;
+    }
+
+    struct Entry* entries = realloc(config->entries, (config->count + 1) * sizeof(*entries));
+
+    if (!entries) {
+        return 0;
+    }
+
+    config->entries = entries;
+    struct Entry* entry = &entries[config->count++];
+
+    strcpy(entry->device, device);
+    strcpy(entry->label, label);
+    entry->loader[0] = 0;
+    entry->arguments[0] = 0;
+    return 1;
+}
+
 int readConfig(FILE* file, struct Config* config)
 {
     char line[256];
@@ -126,23 +148,8 @@ int readConfig(FILE* file, struct Config* config)
 
                 strcpy(entry->arguments, text);
             }
-        } else {
-            if (!deviceName(key) || findEntry(config, key) >= 0 || strlen(value) > LABEL_LENGTH) {
-                return number;
-            }
-
-            struct Entry* entries = realloc(config->entries, (config->count + 1) * sizeof(*entries));
-
-            if (!entries) {
-                return number;
-            }
-
-            config->entries = entries;
-            strcpy(entries[config->count].device, key);
-            strcpy(entries[config->count].label, value);
-            entries[config->count].loader[0] = 0;
-            entries[config->count].arguments[0] = 0;
-            ++config->count;
+        } else if (!appendEntry(config, key, value)) {
+            return number;
         }
     }
 

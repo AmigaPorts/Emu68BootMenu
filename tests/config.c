@@ -35,6 +35,16 @@ int main(void)
     assert(!parse("DH0: Main\nDH1: Other\nloader DH1: Boot:C/My Loader\nargs dh1: --boot \"My Layout\"\n", &config));
     assert(!config.entries[0].arguments[0]);
     assert(!strcmp(config.entries[1].arguments, "--boot \"My Layout\""));
+    char duplicate[] = "dh1:", extra[] = "usb0:";
+    assert(!appendEntry(&config, duplicate, "Other label"));
+    assert(appendEntry(&config, extra, "Removable disk"));
+    assert(config.count == 3 && config.initial == 0 && config.timeout == 10);
+    assert(!strcmp(config.entries[1].label, "Other"));
+    assert(!strcmp(config.entries[1].loader, "Boot:C/My Loader"));
+    assert(!strcmp(config.entries[1].arguments, "--boot \"My Layout\""));
+    assert(!strcmp(config.entries[2].device, "USB0:"));
+    assert(!strcmp(config.entries[2].label, "Removable disk"));
+    assert(!config.entries[2].loader[0] && !config.entries[2].arguments[0]);
     free(config.entries);
 
     assert(!parse("Disk-1: Custom OS\n", &config));

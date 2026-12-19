@@ -19,5 +19,6 @@ struct BootRequest {
 };
 
 LONG bootDevice(const struct Entry* entry);
+void discoverDisks(struct Config* config);
 
 #endif

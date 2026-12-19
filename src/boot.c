@@ -2,9 +2,82 @@
 #include "boot.h"
 #include "Emu68BootOnce.h"
 #include <dos/dosextens.h>
+#include <dos/filehandler.h>
+#include <libraries/expansionbase.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
 #include <string.h>
+
+static BOOL bootable(const struct ExpansionBase* expansion, const struct DosList* device)
+{
+    BOOL found = FALSE;
+
+    Forbid();
+
+    for (struct Node* node = expansion->MountList.lh_Head; node->ln_Succ; node = node->ln_Succ) {
+        if (node->ln_Type == NT_BOOTNODE && node->ln_Pri > -128 && ((struct BootNode*)node)->bn_DeviceNode == device) {
+            found = TRUE;
+            break;
+        }
+    }
+
+    Permit();
+    return found;
+}
+
+void discoverDisks(struct Config* config)
+{
+    struct ExpansionBase* expansion = (APTR)OpenLibrary("expansion.library", 37);
+    BPTR system = Lock("SYS:", ACCESS_READ);
+
+    if (expansion && system) {
+        struct FileLock* root = BADDR(system);
+        ULONG flags = LDF_READ | LDF_DEVICES | LDF_VOLUMES;
+        struct DosList* list = LockDosList(flags);
+        struct DosList* device = list;
+
+        // Match mounted volumes without opening empty drives or issuing requesters.
+        while ((device = NextDosEntry(device, LDF_DEVICES))) {
+            if (!device->dol_Task || device->dol_Task == root->fl_Task || !bootable(expansion, device)) {
+                continue;
+            }
+
+            struct DosList* volume = list;
+
+            while ((volume = NextDosEntry(volume, LDF_VOLUMES))) {
+                if (volume->dol_Task != device->dol_Task) {
+                    continue;
+                }
+
+                const UBYTE* name = BADDR(device->dol_Name);
+                const UBYTE* title = BADDR(volume->dol_Name);
+
+                if (name && name[0] && name[0] <= DEVICE_LENGTH && title && title[0] && title[0] <= LABEL_LENGTH) {
+                    char disk[DEVICE_LENGTH + 2], label[LABEL_LENGTH + 1];
+
+                    memcpy(disk, name + 1, name[0]);
+                    disk[name[0]] = ':';
+                    disk[name[0] + 1] = 0;
+                    memcpy(label, title + 1, title[0]);
+                    label[title[0]] = 0;
+                    appendEntry(config, disk, label);
+                }
+
+                break;
+            }
+        }
+
+        UnLockDosList(flags);
+    }
+
+    if (system) {
+        UnLock(system);
+    }
+
+    if (expansion) {
+        CloseLibrary((struct Library*)expansion);
+    }
+}
 
 static BOOL diskPresent(const char* device)
 {

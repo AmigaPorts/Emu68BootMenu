@@ -9,6 +9,8 @@ default DH0:
 timeout 10
 ```
 
+Configured entries appear first. The menu then lists other mounted, bootable disks by volume and device name. It skips its own system disk unless explicitly listed.
+
 Use Up, Down and Return or click an entry. Escape continues startup. The first entry is the default unless specified. The timeout is in seconds. Zero disables it.
 
 Choosing the current disk continues startup. Choosing another bootable partition restarts and selects it for one boot. Saved partition priorities stay unchanged.
